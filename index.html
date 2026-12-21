@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnification Image Object Problem Solver</title>
+<style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#0f172a;color:#e5e7eb}main{max-width:760px;margin:auto;padding:28px 18px}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:20px;margin:18px 0}label{display:block;margin:12px 0 6px}input,select{width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:1rem}button{margin-top:16px;padding:11px 18px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}.result{font-size:1.35rem;font-weight:800;color:#93c5fd}.warn{color:#fca5a5}footer{color:#94a3b8;font-size:.9rem}</style>
+</head>
+<body>
+<main>
+<h1>Magnification Image Object Problem Solver</h1>
+<p>Solve for magnification, image size or real object size in microscopy, with worked steps and a check.</p>
+<section class="card">
+<h2>Solver</h2>
+<label for="target">Solve for</label>
+<select id="target"><option value="m">Magnification</option><option value="i">Image size</option><option value="o">Object size</option></select>
+<div id="fields"></div>
+<button id="solve">Solve</button>
+<div id="out" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>Key ideas</h2>
+<ul><li>Magnification = image size ÷ object size.</li><li>Image and object sizes must be in the same unit before dividing — convert µm to mm (÷ 1000) if needed.</li><li>Magnification has no unit; write it as ×400, for example.</li><li>Total microscope magnification = eyepiece × objective lens.</li></ul>
+</section>
+<section class="card">
+<h2>Practice question</h2>
+<p>A cell image measures 30 mm and the real cell is 0.06 mm long. What is the magnification?</p>
+<button id="reveal">Show answer</button>
+<p id="answer" hidden>Magnification = 30 ÷ 0.06 = ×500.</p>
+</section>
+<footer>Study tool — always check units and whether the answer is sensible. MIT licence.</footer>
+</main>
+<script>
+const V=[["m","Magnification","×",400],["i","Image size","mm",20],["o","Object size","mm",0.05]];
+const F={m:v=>v.i/v.o,i:v=>v.m*v.o,o:v=>v.i/v.m};
+const FORM={m:"Magnification = image size ÷ object size",i:"Image size = magnification × object size",o:"Object size = image size ÷ magnification"};
+const SUB={m:v=>`${fmt(v.i)} ÷ ${fmt(v.o)}`,i:v=>`${fmt(v.m)} × ${fmt(v.o)}`,o:v=>`${fmt(v.i)} ÷ ${fmt(v.m)}`};
+const CHECK=v=>`image ÷ object = ${fmt(v.i)} ÷ ${fmt(v.o)} = ${fmt(v.i/v.o)}, which should equal the magnification ×${fmt(v.m)}.`;
+const BAD=v=>Object.values(v).some(n=>n<=0)?"All values must be greater than zero.":"";
+const $=id=>document.getElementById(id),fmt=n=>Number(n.toPrecision(6)).toLocaleString("en-GB");
+function render(){const t=$("target").value;$("fields").innerHTML=V.filter(x=>x[0]!==t).map(x=>`<label for="${x[0]}">${x[1]} (${x[2]})</label><input id="${x[0]}" type="number" step="any" value="${x[3]}">`).join("");$("out").innerHTML=""}
+$("target").onchange=render;render();
+$("solve").onclick=()=>{const t=$("target").value,v={};for(const x of V){if(x[0]!==t)v[x[0]]=parseFloat($(x[0]).value)}if(Object.values(v).some(n=>!Number.isFinite(n))){$("out").innerHTML='<p class="warn">Enter a number in every box.</p>';return}const r=F[t](v);if(!Number.isFinite(r)){$("out").innerHTML='<p class="warn">Those values cannot give a finite answer — check for zero values.</p>';return}v[t]=r;const bad=BAD(v);if(bad){$("out").innerHTML=`<p class="warn">${bad}</p>`;return}const u=V.find(x=>x[0]===t);$("out").innerHTML=`<p class="result">${u[1]} = ${fmt(r)} ${u[2]}</p><ol><li>Formula: ${FORM[t]}</li><li>Substitute: ${SUB[t](v)}</li><li>Check: ${CHECK(v)}</li></ol>`};
+$("reveal").onclick=()=>{$("answer").hidden=false};
+</script>
+</body>
+</html>
